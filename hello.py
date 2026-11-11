@@ -1,2 +1,2 @@
 name = "мир"
-print("Привет, " + name)
+print("Здравствуй, " + name)
