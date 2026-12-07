@@ -1,6 +1,10 @@
 import random
+from typing import Optional
 
 Matrix = list[list[int]]
+
+RANDOM_MIN = -50
+RANDOM_MAX = 100
 
 
 def get_diagonals(matrix: Matrix) -> tuple[list[int], list[int]]:
@@ -44,6 +48,41 @@ def sum_positive_in_rows_without_zeros(matrix: Matrix) -> int:
     )
 
 
+def input_int(prompt: str, min_value: Optional[int] = None) -> int:
+    """Безопасный ввод целого числа с проверкой минимального значения."""
+    while True:
+        try:
+            value = int(input(prompt))
+            if min_value is not None and value < min_value:
+                print(f"Ошибка: число должно быть не меньше {min_value}.")
+                continue
+            return value
+        except ValueError:
+            print("Ошибка: введите целое число.")
+
+
+def create_matrix_manual(rows: int, cols: int) -> Matrix:
+    """Ручное заполнение матрицы."""
+    return [
+        [input_int(f"Элемент [{i}][{j}]: ") for j in range(cols)] for i in range(rows)
+    ]
+
+
+def create_matrix_random(rows: int, cols: int) -> Matrix:
+    """Автоматическое заполнение матрицы случайными числами."""
+    return [
+        [random.randint(RANDOM_MIN, RANDOM_MAX) for _ in range(cols)]
+        for _ in range(rows)
+    ]
+
+
+def print_matrix(matrix: Matrix) -> None:
+    """Форматированный вывод матрицы."""
+    print("\nВаш массив:")
+    for row in matrix:
+        print(" ".join(f"{val:4d}" for val in row))
+
+
 def print_menu() -> None:
     print("\nГлавное меню:")
     print("1. Ввод размера массива")
@@ -54,16 +93,17 @@ def print_menu() -> None:
 
 
 rows, cols = 0, 0
-matrix = None
+matrix: Optional[Matrix] = None
 
 while True:
     print_menu()
-    choice = input("Выберите пункт из меню: ")
+    choice = input("Выберите пункт из меню: ").strip()
 
     if choice == "1":
-        print("\nВведите размер массива")
-        rows = int(input("Количество строк: "))
-        cols = int(input("Количество столбцов: "))
+        print("\nВведите размер массива:")
+        rows = input_int("Количество строк: ", min_value=1)
+        cols = input_int("Количество столбцов: ", min_value=1)
+        matrix = None
         print(f"Размер установлен: {rows} строк, {cols} столбцов.")
 
     elif choice == "2":
@@ -72,31 +112,22 @@ while True:
             continue
         print("\nСоздание массива:")
         print("1. Вручную\n2. Автоматически\n3. Назад")
-        sub_choice = input("Ваш выбор: ")
+        sub_choice = input("Ваш выбор: ").strip()
 
         if sub_choice == "1":
-            matrix = []
-            for i in range(rows):
-                row = []
-                for j in range(cols):
-                    val = int(input(f"Элемент [{i}][{j}]: "))
-                    row.append(val)
-                matrix.append(row)
-            print("Массив создан")
+            matrix = create_matrix_manual(rows, cols)
+            print("Массив создан.")
         elif sub_choice == "2":
-            matrix = []
-            for i in range(rows):
-                row = [random.randint(-50, 100) for _ in range(cols)]
-                matrix.append(row)
-            print("Массив автоматически заполнен случайными числами от -50 до 100")
+            matrix = create_matrix_random(rows, cols)
+            print(
+                f"Массив автоматически заполнен случайными числами от {RANDOM_MIN} до {RANDOM_MAX}."
+            )
 
     elif choice == "3":
         if matrix is None:
             print("Массив еще не создан!")
         else:
-            print("\nВаш массив:")
-            for row in matrix:
-                print(row)
+            print_matrix(matrix)
 
     elif choice == "4":
         if matrix is None:
@@ -112,7 +143,7 @@ while True:
             print("5. Функция 31: Сумма положительных элементов в строках без нулей")
             print("0. Назад")
 
-            f_choice = input("Выберите функцию: ")
+            f_choice = input("Выберите функцию: ").strip()
 
             if f_choice == "1":
                 if rows != cols:
