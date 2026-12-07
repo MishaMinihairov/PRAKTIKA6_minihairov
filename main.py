@@ -7,6 +7,9 @@ RANDOM_MIN = -50
 RANDOM_MAX = 100
 
 
+# --- Логика работы с матрицей ---
+
+
 def get_diagonals(matrix: Matrix) -> tuple[list[int], list[int]]:
     """Функция 7: главная и побочная диагонали (матрица квадратная)."""
     n = len(matrix)
@@ -48,6 +51,9 @@ def sum_positive_in_rows_without_zeros(matrix: Matrix) -> int:
     )
 
 
+# --- Вспомогательные функции ввода/вывода ---
+
+
 def input_int(prompt: str, min_value: Optional[int] = None) -> int:
     """Безопасный ввод целого числа с проверкой минимального значения."""
     while True:
@@ -83,99 +89,135 @@ def print_matrix(matrix: Matrix) -> None:
         print(" ".join(f"{val:4d}" for val in row))
 
 
-def print_menu() -> None:
-    print("\nГлавное меню:")
-    print("1. Ввод размера массива")
-    print("2. Создание массива")
-    print("3. Просмотр созданного массива")
-    print("4. Выполнение функций")
-    print("5. Выход")
+# --- Меню и навигация ---
 
 
-rows, cols = 0, 0
-matrix: Optional[Matrix] = None
+def handle_create_matrix(rows: int, cols: int) -> Optional[Matrix]:
+    """Подменю создания матрицы."""
+    if rows <= 0 or cols <= 0:
+        print("Сначала введите размер массива в пункте 1!")
+        return None
 
-while True:
-    print_menu()
-    choice = input("Выберите пункт из меню: ").strip()
+    print("\nСоздание массива:")
+    print("1. Вручную")
+    print("2. Автоматически")
+    print("3. Назад")
+    choice = input("Ваш выбор: ").strip()
 
     if choice == "1":
-        print("\nВведите размер массива:")
-        rows = input_int("Количество строк: ", min_value=1)
-        cols = input_int("Количество столбцов: ", min_value=1)
-        matrix = None
-        print(f"Размер установлен: {rows} строк, {cols} столбцов.")
+        matrix = create_matrix_manual(rows, cols)
+        print("Массив создан.")
+        return matrix
 
-    elif choice == "2":
-        if rows == 0 or cols == 0:
-            print("Сначала введите размер массива в пункте 1!")
-            continue
-        print("\nСоздание массива:")
-        print("1. Вручную\n2. Автоматически\n3. Назад")
-        sub_choice = input("Ваш выбор: ").strip()
+    if choice == "2":
+        matrix = create_matrix_random(rows, cols)
+        print(
+            f"Массив автоматически заполнен случайными числами от {RANDOM_MIN} до {RANDOM_MAX}."
+        )
+        return matrix
 
-        if sub_choice == "1":
-            matrix = create_matrix_manual(rows, cols)
-            print("Массив создан.")
-        elif sub_choice == "2":
-            matrix = create_matrix_random(rows, cols)
-            print(
-                f"Массив автоматически заполнен случайными числами от {RANDOM_MIN} до {RANDOM_MAX}."
-            )
+    if choice != "3":
+        print("Неизвестный пункт меню.")
 
-    elif choice == "3":
-        if matrix is None:
-            print("Массив еще не создан!")
+    return None
+
+
+def handle_functions_menu(matrix: Matrix) -> None:
+    """Подменю выполнения операций над матрицей."""
+    is_square = len(matrix) == len(matrix[0])
+
+    while True:
+        print("\nВыполнение функций:")
+        print("1. Функция 7: Главная и побочная диагонали")
+        print("2. Функция 9: Сумма элементов выше главной диагонали")
+        print("3. Функция 26: Минимум среди максимумов строк")
+        print("4. Функция 29: Замена элементов меньших суммы 1-й строки")
+        print("5. Функция 31: Сумма положительных элементов в строках без нулей")
+        print("0. Назад")
+
+        choice = input("Выберите функцию: ").strip()
+
+        if choice == "1":
+            if not is_square:
+                print("Матрица должна быть квадратной для диагоналей!")
+                continue
+            main_diag, side_diag = get_diagonals(matrix)
+            print(f"Главная диагональ: {main_diag}")
+            print(f"Побочная диагональ: {side_diag}")
+
+        elif choice == "2":
+            if not is_square:
+                print("Матрица должна быть квадратной!")
+                continue
+            total = sum_above_main_diagonal(matrix)
+            print(f"Сумма элементов выше главной диагонали: {total}")
+
+        elif choice == "3":
+            result = min_of_row_maxes(matrix)
+            print(f"Минимальный элемент среди максимальных строк: {result}")
+
+        elif choice == "4":
+            first_row_sum, count = replace_less_than_first_row_sum(matrix)
+            print(f"Сумма элементов первой строки: {first_row_sum}")
+            print(f"Массив изменен! Заменено элементов: {count}")
+
+        elif choice == "5":
+            total = sum_positive_in_rows_without_zeros(matrix)
+            print(f"Сумма положительных элементов в строках без нулей: {total}")
+
+        elif choice == "0":
+            break
+
         else:
-            print_matrix(matrix)
+            print("Неизвестный пункт меню.")
 
-    elif choice == "4":
-        if matrix is None:
-            print("Массив еще не создан!")
-            continue
 
-        while True:
-            print("\nВыполнение функций")
-            print("1. Функция 7: Главная и побочная диагонали")
-            print("2. Функция 9: Сумма элементов выше главной диагонали")
-            print("3. Функция 26: Минимум среди максимумов строк")
-            print("4. Функция 29: Замена элементов меньших суммы 1-й строки")
-            print("5. Функция 31: Сумма положительных элементов в строках без нулей")
-            print("0. Назад")
+def main() -> None:
+    """Точка входа и главное меню программы."""
+    rows, cols = 0, 0
+    matrix: Optional[Matrix] = None
 
-            f_choice = input("Выберите функцию: ").strip()
+    while True:
+        print("\nГлавное меню:")
+        print("1. Ввод размера массива")
+        print("2. Создание массива")
+        print("3. Просмотр созданного массива")
+        print("4. Выполнение функций")
+        print("5. Выход")
 
-            if f_choice == "1":
-                if rows != cols:
-                    print("Матрица должна быть квадратной для диагоналей!")
-                    continue
-                diag_main, diag_sec = get_diagonals(matrix)
-                print(f"Главная диагональ: {diag_main}")
-                print(f"Побочная диагональ: {diag_sec}")
+        choice = input("Выберите пункт из меню: ").strip()
 
-            elif f_choice == "2":
-                if rows != cols:
-                    print("Матрица должна быть квадратной!")
-                    continue
-                total_above = sum_above_main_diagonal(matrix)
-                print(f"Сумма элементов выше главной диагонали: {total_above}")
+        if choice == "1":
+            print("\nВведите размер массива:")
+            rows = input_int("Количество строк: ", min_value=1)
+            cols = input_int("Количество столбцов: ", min_value=1)
+            matrix = None
+            print(f"Размер установлен: {rows} строк, {cols} столбцов.")
 
-            elif f_choice == "3":
-                result_3 = min_of_row_maxes(matrix)
-                print(f"Минимальный элемент среди максимальных строк: {result_3}")
+        elif choice == "2":
+            new_matrix = handle_create_matrix(rows, cols)
+            if new_matrix is not None:
+                matrix = new_matrix
 
-            elif f_choice == "4":
-                first_row_sum, count = replace_less_than_first_row_sum(matrix)
-                print(f"Сумма элементов первой строки: {first_row_sum}")
-                print(f"Массив изменен! Заменено элементов: {count}")
+        elif choice == "3":
+            if matrix is None:
+                print("Массив еще не создан!")
+            else:
+                print_matrix(matrix)
 
-            elif f_choice == "5":
-                total_sum = sum_positive_in_rows_without_zeros(matrix)
-                print(f"Сумма положительных элементов в строках без нулей: {total_sum}")
+        elif choice == "4":
+            if matrix is None:
+                print("Массив еще не создан!")
+            else:
+                handle_functions_menu(matrix)
 
-            elif f_choice == "0":
-                break
+        elif choice == "5":
+            print("Выход из программы.")
+            break
 
-    elif choice == "5":
-        print("Выход из программы.")
-        break
+        else:
+            print("Неизвестный пункт меню.")
+
+
+if __name__ == "__main__":
+    main()
